@@ -1,0 +1,8 @@
+{
+  "name": "letter-for-me",
+  "version": "1.0.0",
+  "description": "Future letter application",
+  "dependencies": {
+    "firebase": "^12.17.0"
+  }
+}

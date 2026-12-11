@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Letter For Me</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Yomogi&display=swap" rel="stylesheet" />
+    <style>
+     @font-face {
+        font-family: "ayase";
+        src: url("Aomemofont_2016_1130/AomemoFont-Regular.otf") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+      }
+      </style>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="app">
+    <div class="bg-shape bg-shape-left"></div>
+    <div class="bg-shape bg-shape-right"></div>
+
+    <main class="app-root">
+      <section class="app-view is-active" data-view="home">
+        <header class="hero home-hero">
+          <div class="firebase-account-toolbar">
+            <button id="firebase-account-open" type="button" class="btn-secondary">Firebaseアカウント設定</button>
+            <p id="firebase-account-status" role="status" aria-live="polite">ログイン状態を確認中...</p>
+          </div>
+          <p class="eyebrow">Letter For Me</p>
+          <h1>ホーム</h1>
+          <p class="lead">手紙を書くページと、届いた手紙をノート風に見返すページへ進めます。</p>
+        </header>
+
+        <div class="container single-column">
+          <section class="panel">
+            <div class="home-grid">
+              <a class="home-card" href="#write" data-nav-target="write">
+                <h2>手紙を書く</h2>
+                <p>今の気持ちを残して、未来の自分へ送ります。</p>
+                <span class="btn-primary btn-link">作成をはじめる</span>
+              </a>
+
+              <a class="home-card" href="#inbox" data-nav-target="inbox">
+                <h2>届いた手紙を見る</h2>
+                <p>配達済みの手紙だけを見返せます。</p>
+                <span class="btn-secondary btn-link">閲覧ページへ</span>
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <dialog id="firebase-account-dialog" class="account-dialog">
+          <article class="dialog-card">
+            <h2>Firebaseアカウント設定</h2>
+            <p id="firebase-account-message" class="form-message" role="status" aria-live="polite">
+              Firebase Authenticationに登録済みのアカウントでログインしてください。
+            </p>
+            <form id="firebase-account-login-form" class="account-form">
+              <label for="firebase-account-email">メールアドレス</label>
+              <input id="firebase-account-email" name="email" type="email" autocomplete="username" required />
+              <label for="firebase-account-password">パスワード</label>
+              <input id="firebase-account-password" name="password" type="password" autocomplete="current-password" required />
+              <button id="firebase-account-login" type="submit" class="btn-primary">ログイン</button>
+            </form>
+            <div id="firebase-account-signed-in" class="account-signed-in" hidden>
+              <p id="firebase-account-email-display"></p>
+              <button id="firebase-account-sign-out" type="button" class="btn-secondary">ログアウト</button>
+            </div>
+            <form method="dialog" class="account-close">
+              <button type="submit" class="btn-secondary">閉じる</button>
+            </form>
+          </article>
+        </dialog>
+      </section>
+
+      <section class="app-view" data-view="write" hidden>
+        <header class="hero">
+          <p class="eyebrow">Letter For Me</p>
+          <h1>1. 手紙を書く</h1>
+          <p class="lead">今の気持ちを未来へ書き残します。</p>
+          <div class="stepper" aria-label="進行状況">
+            <span class="step is-active">1 書く</span>
+            <span class="step">2 配達方法を選ぶ</span>
+            <span class="step">3 送る</span>
+        
+          </div>
+        </header>
+
+        <div class="container single-column">
+          <section class="panel">
+            <form id="draft-form" class="form-grid">
+              <label for="letter-title">件名</label>
+              <input id="letter-title" name="title" type="text" maxlength="80" placeholder="例: 未来の自分へ" />
+
+              <label for="letter-body">本文</label>
+              <textarea id="letter-body" name="body" rows="10" placeholder="今の目標、気持ち、未来の自分に伝えたいことを書いてください" required></textarea>
+
+              <div class="form-actions split">
+                <button type="button" class="btn-secondary nav-button" data-nav-target="home">ホームへ戻る</button>
+                <button type="submit" class="btn-primary">配達設定へ進む</button>
+              </div>
+            </form>
+            <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </section>
+
+      <section class="app-view" data-view="schedule" hidden>
+        <header class="hero">
+          <p class="eyebrow">Letter For Me</p>
+          <h1>2. 配達方法を選ぶ</h1>
+          <p class="lead">日時指定か、一年間の季節指定ランダム、または10年間ランダムを選べます。</p>
+          <div class="stepper" aria-label="進行状況">
+            <span class="step is-complete">1 書く</span>
+            <span class="step is-active">2 配達方法を選ぶ</span>
+            <span class="step">3 送る</span>
+          </div>
+        </header>
+
+        <div class="container">
+          <section class="panel">
+            <h2>書いた内容</h2>
+            <div id="draft-summary" class="summary-grid"></div>
+          </section>
+
+          <section class="panel">
+            <form id="schedule-form" class="form-grid">
+              <label for="delivery-mode">配達モード</label>
+              <select id="delivery-mode" name="deliveryMode">
+                <option value="fixed" selected>日時を指定する</option>
+                <option value="random">ランダム配達</option>
+              </select>
+
+              <div id="fixed-delivery-fields">
+                <label for="delivery-at">届く日時を設定</label>
+                <input id="delivery-at" name="deliveryAt" type="datetime-local" required />
+              </div>
+
+              <div id="random-delivery-fields" hidden>
+                <label for="delivery-random-range">ランダム配達の期間</label>
+                <select id="delivery-random-range" name="deliveryRandomRange">
+                  <option value="fiscalYear" selected>一年間</option>
+                  <option value="tenYears">10年間</option>
+                </select>
+
+                <div id="delivery-season-fields">
+                  <label for="delivery-season">季節（任意）</label>
+                  <select id="delivery-season" name="deliverySeason">
+                    <option value="" selected>指定なし</option>
+                    <option value="spring">春</option>
+                    <option value="summer">夏</option>
+                    <option value="autumn">秋</option>
+                    <option value="winter">冬</option>
+                  </select>
+                </div>
+                <p class="field-note">一年間・10年間のどちらでも季節を任意で選べます（指定なしも可）。</p>
+              </div>
+
+              <div class="form-actions split">
+                <button type="button" class="btn-secondary nav-button" data-nav-target="write">前の画面へ</button>
+                <button type="submit" class="btn-primary">送信画面へ進む</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section class="app-view" data-view="send" hidden>
+        <header class="hero">
+          <p class="eyebrow">Letter For Me</p>
+          <h1>3. 送る</h1>
+          <p class="lead">内容を確認して送信します。送信後は届いた手紙の閲覧ノートに移動します。</p>
+          <div class="stepper" aria-label="進行状況">
+            <span class="step is-complete">1 書く</span>
+            <span class="step is-complete">2 配達方法を選ぶ</span>
+            <span class="step is-active">3 送る</span>
+          </div>
+        </header>
+
+        <div class="container">
+          <section class="panel">
+            <h2>内容の確認</h2>
+            <div id="send-draft-summary" class="summary-grid"></div>
+          </section>
+
+          <section class="panel">
+            <h2>配達方法</h2>
+            <div id="send-summary" class="summary-grid"></div>
+
+            <div class="form-actions split">
+              <button type="button" class="btn-secondary nav-button" data-nav-target="schedule">前の画面へ</button>
+              <button id="send-letter-btn" type="button" class="btn-primary">この内容で送る</button>
+            </div>
+
+            <p id="send-message" class="form-message" role="status" aria-live="polite"></p>
+
+            <div class="form-actions">
+              <button type="button" class="btn-secondary nav-button" data-nav-target="home">ホームへ戻る</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="app-view" data-view="inbox" hidden>
+        <header class="hero">
+          <p class="eyebrow">Letter For Me</p>
+          <h1>届いた手紙の閲覧</h1>
+          <p class="lead">配達済みの手紙だけをノート風のカレンダーで見返せます。</p>
+        </header>
+
+        <div class="container single-column">
+          <section class="panel notebook-panel">
+            <div class="panel-head">
+              <h2>届いている手紙</h2>
+              <button id="refresh-btn" class="btn-secondary" type="button">更新</button>
+            </div>
+
+            <div class="month-filter">
+              <label for="history-month">表示する月</label>
+              <select id="history-month" aria-label="表示する月"></select>
+            </div>
+
+            <div class="time-box">
+              <span>現在時刻</span>
+              <strong id="now-time">-</strong>
+            </div>
+
+            <div class="notebook-paper">
+              <div id="calendar-months" class="calendar-months"></div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-secondary nav-button" data-nav-target="home">ホームへ戻る</button>
+            </div>
+          </section>
+        </div>
+
+        <div id="arrival-notice" class="arrival-notice" role="status" aria-live="polite" hidden></div>
+
+        <dialog id="letter-dialog">
+          <article class="dialog-card">
+            <header>
+              <p id="dialog-meta" class="dialog-meta"></p>
+              <h4 id="dialog-title"></h4>
+            </header>
+            <p id="dialog-body"></p>
+            <form method="dialog">
+              <button type="submit" class="btn-secondary">閉じる</button>
+            </form>
+          </article>
+        </dialog>
+      </section>
+    </main>
+
+    <script src="delivery-animation.js"></script>
+    <script src="script.js"></script>
+    <script src="ai-assistant.js"></script>
+    <script src="memo.js"></script>
+    <script type="module" src="firebase-account.js"></script>
+
+    <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyCYK-TY_zr9VRnfBMSj8lXluwzY044K8G0",
+    authDomain: "letter-for-me.firebaseapp.com",
+    projectId: "letter-for-me",
+    storageBucket: "letter-for-me.firebasestorage.app",
+    messagingSenderId: "95171780609",
+    appId: "1:95171780609:web:cd76c3e9d5ac69b3bd6000",
+    measurementId: "G-4XTGYT8YS1"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+  </body>
+  
+</html>
